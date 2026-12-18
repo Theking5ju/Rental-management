@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Rental Property Manager</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+          <div>
+            <h1 class="page-title">Portfolio Dashboard</h1>
+            <p class="page-subtitle" id="dashboard-subtitle">Overview of all rental properties, occupancy, and payments</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select id="month-selector" aria-label="Select billing month"></select>
+          <a href="/email-sync.html" class="btn btn-soft">Email Sync</a>
+          <a href="/payments.html?action=new" class="btn btn-primary">+ Record Payment</a>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="unmatched-banner" class="banner banner-warning" style="display:none;">
+          <div>
+            <strong>Action needed:</strong> <span id="unmatched-banner-text"></span>
+          </div>
+          <a href="/email-sync.html" class="btn btn-sm btn-secondary">Review Emails →</a>
+        </div>
+
+        <section class="stats-grid" id="dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-label">Collected This Month</div>
+            <div class="stat-value text-brand" id="stat-collected">R 0.00</div>
+            <div class="stat-meta" id="stat-collected-meta">Loading...</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Expected Rent (Occupied Only)</div>
+            <div class="stat-value" id="stat-expected">R 0.00</div>
+            <div class="stat-meta" id="stat-expected-meta">Vacant rooms are billed R 0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Outstanding Balance</div>
+            <div class="stat-value text-danger" id="stat-outstanding">R 0.00</div>
+            <div class="stat-meta" id="stat-outstanding-meta">Cumulative unpaid across occupied months</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Room Occupancy</div>
+            <div class="stat-value text-info" id="stat-occupancy">0 / 0</div>
+            <div class="stat-meta" id="stat-occupancy-meta">Loading occupancy...</div>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Your Properties</h2>
+              <p class="card-subtitle">Click any property to open its rooms, toggle Occupied/Vacant status, or track room balances</p>
+            </div>
+            <a href="/properties.html" class="btn btn-sm btn-secondary">Manage Properties →</a>
+          </div>
+          <div class="card-body">
+            <div class="grid-3" id="properties-grid"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Outstanding Balances</h2>
+                <p class="card-subtitle">Rooms with unpaid balances (vacant rooms never increase)</p>
+              </div>
+              <a href="/monthly.html" class="btn btn-sm btn-secondary">Monthly Sheet →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Property / Room</th>
+                    <th>Ref Code</th>
+                    <th>Status</th>
+                    <th class="text-right">Outstanding</th>
+                  </tr>
+                </thead>
+                <tbody id="overdue-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Payments</h2>
+                <p class="card-subtitle">Latest manual & email-matched rent payments</p>
+              </div>
+              <a href="/payments.html" class="btn btn-sm btn-secondary">All Payments →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Room</th>
+                    <th>Source</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-payments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

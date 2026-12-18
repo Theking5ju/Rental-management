@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Payment Sync — Rental Property Manager</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+          <div>
+            <h1 class="page-title">Email Payment Sync</h1>
+            <p class="page-subtitle" id="email-sync-subtitle">Tracks payment notifications sent to zvarivadzat@gmail.com by room reference</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/payments.html?action=new" class="btn btn-secondary">+ Manual Payment</a>
+          <a href="/settings.html" class="btn btn-secondary">Gmail Settings</a>
+          <button class="btn btn-primary" id="btn-sync-now">Sync Gmail Inbox Now</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div class="breadcrumbs">
+          <a href="/index.html">Dashboard</a>
+          <span>/</span>
+          <span>Email Payment Sync</span>
+        </div>
+
+        <div id="gmail-status-banner" class="banner banner-info">
+          <div>
+            <strong id="gmail-banner-title">Inbox: zvarivadzat@gmail.com</strong>
+            <div class="text-sm" id="gmail-banner-desc">Checking Gmail connection status...</div>
+          </div>
+          <a href="/settings.html" class="btn btn-sm btn-secondary" id="btn-configure-gmail">Configure App Password</a>
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Tracked Inbox</div>
+            <div class="stat-value" style="font-size:16px;word-break:break-all;" id="estat-address">zvarivadzat@gmail.com</div>
+            <div class="stat-meta" id="estat-last-sync">Last sync: Never</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Auto-Matched Payments</div>
+            <div class="stat-value text-brand" id="estat-matched">0</div>
+            <div class="stat-meta">Matched to room reference</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Needs Review (Unmatched)</div>
+            <div class="stat-value text-danger" id="estat-unmatched">0</div>
+            <div class="stat-meta">Assign to room with 1 click</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Emails Logged</div>
+            <div class="stat-value text-info" id="estat-total">0</div>
+            <div class="stat-meta">Duplicates automatically skipped</div>
+          </div>
+        </section>
+
+        <!-- Unmatched Queue -->
+        <div class="card" id="unmatched-card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Unmatched Payment Emails (Action Required)</h2>
+              <p class="card-subtitle">These emails contained a ZAR amount, but no room reference code matched — assign them manually below</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sender & Email</th>
+                  <th>Detected Ref</th>
+                  <th class="text-right">Detected Amount</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="unmatched-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Simulator & Paste Email Tool -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Test Payment Email / Paste Bank Notification</h2>
+              <p class="card-subtitle">Simulate a bank payment email to zvarivadzat@gmail.com or paste any real payment notification email to test automatic matching</p>
+            </div>
+            <div class="filter-bar">
+              <select id="sim-preset-room" aria-label="Choose room to simulate"></select>
+              <button type="button" class="btn btn-sm btn-soft" id="btn-fill-sample">Fill Sample Bank Email</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="ingest-email-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="em-from">From (Bank / Sender)</label>
+                  <input type="text" id="em-from" value="FNB Payment Notification <inContact@fnb.co.za>" />
+                </div>
+                <div class="form-group">
+                  <label for="em-date">Email Date</label>
+                  <input type="date" id="em-date" />
+                </div>
+                <div class="form-group full-width">
+                  <label for="em-subject">Email Subject *</label>
+                  <input type="text" id="em-subject" required placeholder="e.g. FNB :-) R2,300.00 paid to cheque a/c Ref: SD03" />
+                </div>
+                <div class="form-group full-width">
+                  <label for="em-body">Email Body *</label>
+                  <textarea id="em-body" required placeholder="Paste full bank notification email text here..."></textarea>
+                </div>
+              </div>
+
+              <div id="preview-result-box" class="banner banner-success" style="display:none;margin-top:8px;"></div>
+
+              <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px;">
+                <button type="button" class="btn btn-secondary" id="btn-preview-parse">Preview Detection</button>
+                <button type="submit" class="btn btn-primary">Process Email & Record Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Processed Email History -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Processed Email Log</h2>
+              <p class="card-subtitle">Complete audit trail of payment emails received by zvarivadzat@gmail.com</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>From / Subject</th>
+                  <th>Detected Ref</th>
+                  <th class="text-right">Amount</th>
+                  <th>Status / Matched Room</th>
+                </tr>
+              </thead>
+              <tbody id="email-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Assign Unmatched Email Modal -->
+  <div class="modal-backdrop" id="assign-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Assign Payment Email to Room</h3>
+        <button class="modal-close" data-close-modal="assign-modal">&times;</button>
+      </div>
+      <form id="assign-form">
+        <div class="modal-body">
+          <input type="hidden" id="assign-log-id" />
+          <div class="copy-box" id="assign-email-preview" style="margin-bottom:14px;"></div>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="assign-room">Select Room / Unit *</label>
+              <select id="assign-room" required></select>
+            </div>
+            <div class="form-group">
+              <label for="assign-amount">Amount (ZAR) *</label>
+              <input type="number" id="assign-amount" required min="1" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="assign-month">Billing Month *</label>
+              <input type="month" id="assign-month" required />
+            </div>
+            <div class="form-group full-width">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="assign-save-alias" checked style="width:auto;" />
+                <span>Also save detected reference as an alias for this room (auto-match next month)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="assign-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Assign & Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/email-sync.js"></script>
+</body>
+</html>

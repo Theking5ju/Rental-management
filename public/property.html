@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Rooms — Rental Property Manager</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+          <div>
+            <h1 class="page-title" id="property-title">Loading Property...</h1>
+            <p class="page-subtitle" id="property-subtitle">Manage room occupancy, monthly rent, and payment references</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select id="month-selector" aria-label="Select month"></select>
+          <button class="btn btn-primary" id="btn-add-room">+ Add Room / Unit</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div class="breadcrumbs">
+          <a href="/index.html">Dashboard</a>
+          <span>/</span>
+          <a href="/properties.html">Properties</a>
+          <span>/</span>
+          <span id="crumb-property-name">Property</span>
+        </div>
+
+        <div class="banner banner-info">
+          <div>
+            <strong>Occupancy billing rule:</strong> Toggle any room to <strong>Vacant</strong> for months it is unoccupied — rent due for that month automatically becomes <strong>R 0.00</strong> so the room's outstanding balance never increases while vacant.
+          </div>
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Occupancy</div>
+            <div class="stat-value text-info" id="pstat-occupancy">0 / 0</div>
+            <div class="stat-meta" id="pstat-occupancy-meta">0 vacant</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Billed This Month</div>
+            <div class="stat-value" id="pstat-expected">R 0.00</div>
+            <div class="stat-meta">Only occupied rooms billed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Collected This Month</div>
+            <div class="stat-value text-brand" id="pstat-collected">R 0.00</div>
+            <div class="stat-meta" id="pstat-rate">0% collected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Outstanding</div>
+            <div class="stat-value text-danger" id="pstat-outstanding">R 0.00</div>
+            <div class="stat-meta">Across all rooms in property</div>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Rooms & Occupancy Control</h2>
+              <p class="card-subtitle" id="rooms-table-subtitle">Click a room name to open its full month-by-month ledger</p>
+            </div>
+            <div class="filter-bar">
+              <select id="filter-occupancy">
+                <option value="all">All Rooms</option>
+                <option value="occupied">Occupied Only</option>
+                <option value="vacant">Vacant Only</option>
+                <option value="owing">With Balance Owing</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room & Ref</th>
+                  <th>Occupancy</th>
+                  <th class="text-right">Rent</th>
+                  <th class="text-right">Paid</th>
+                  <th>Status</th>
+                  <th class="text-right">Balance</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rooms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Room Modal -->
+  <div class="modal-backdrop" id="room-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="room-modal-title">Add Room</h3>
+        <button class="modal-close" data-close-modal="room-modal">&times;</button>
+      </div>
+      <form id="room-form">
+        <div class="modal-body">
+          <input type="hidden" id="room-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="room-name">Room / Unit Name *</label>
+              <input type="text" id="room-name" required placeholder="e.g. Room 8" />
+            </div>
+            <div class="form-group">
+              <label for="room-ref">Email Payment Reference *</label>
+              <input type="text" id="room-ref" required placeholder="e.g. SD08 or DN08" style="text-transform:uppercase;" />
+              <span class="form-hint">Tenants put this reference in their bank EFT payment</span>
+            </div>
+            <div class="form-group">
+              <label for="room-rent">Monthly Rent (ZAR) *</label>
+              <input type="number" id="room-rent" required min="0" step="50" value="2500" />
+            </div>
+            <div class="form-group">
+              <label for="room-occupied">Currently Occupied?</label>
+              <select id="room-occupied">
+                <option value="true">Occupied (Billed Monthly)</option>
+                <option value="false">Vacant (R 0.00 Billed)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="room-tenant">Tenant Full Name</label>
+              <input type="text" id="room-tenant" placeholder="Leave blank if vacant" />
+            </div>
+            <div class="form-group">
+              <label for="room-phone">Tenant Phone</label>
+              <input type="text" id="room-phone" placeholder="e.g. 082 123 4567" />
+            </div>
+            <div class="form-group full-width">
+              <label for="room-aliases">Extra Email Reference Aliases (optional, comma-separated)</label>
+              <input type="text" id="room-aliases" placeholder="e.g. SD-08, SNELL 8, MOKOENA" />
+              <span class="form-hint">Helpful if a tenant sometimes uses their surname or omits the hyphen</span>
+            </div>
+            <div class="form-group full-width">
+              <label for="room-notes">Notes</label>
+              <textarea id="room-notes" placeholder="Any notes about this room or tenant"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="room-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Record Payment Modal -->
+  <div class="modal-backdrop" id="pay-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="pay-modal-title">Record Payment</h3>
+        <button class="modal-close" data-close-modal="pay-modal">&times;</button>
+      </div>
+      <form id="pay-form">
+        <div class="modal-body">
+          <input type="hidden" id="pay-room-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pay-amount">Amount Paid (ZAR) *</label>
+              <input type="number" id="pay-amount" required min="1" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="pay-date">Payment Date *</label>
+              <input type="date" id="pay-date" required />
+            </div>
+            <div class="form-group">
+              <label for="pay-month">Billing Month *</label>
+              <input type="month" id="pay-month" required />
+            </div>
+            <div class="form-group">
+              <label for="pay-method">Payment Method *</label>
+              <select id="pay-method">
+                <option value="cash">Cash</option>
+                <option value="eft">Bank EFT (Manual / Fallback)</option>
+                <option value="deposit">Bank Cash Deposit</option>
+                <option value="other">Card / Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pay-ref">Reference</label>
+              <input type="text" id="pay-ref" />
+            </div>
+            <div class="form-group full-width">
+              <label for="pay-notes">Notes (e.g. Cash / Bank EFT)</label>
+              <input type="text" id="pay-notes" placeholder="e.g. Paid cash directly to Dad" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="pay-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/property.js"></script>
+</body>
+</html>

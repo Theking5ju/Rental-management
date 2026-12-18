@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings & Backup — Rental Property Manager</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+          <div>
+            <h1 class="page-title">Settings & Backup</h1>
+            <p class="page-subtitle">Configure live Gmail sync for zvarivadzat@gmail.com and back up your rental database</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div class="breadcrumbs">
+          <a href="/index.html">Dashboard</a>
+          <span>/</span>
+          <span>Settings & Backup</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Gmail Configuration -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Gmail Payment Inbox Configuration</h2>
+                <p class="card-subtitle">Connect zvarivadzat@gmail.com over secure IMAP (read-only)</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="settings-form">
+                <div class="form-grid">
+                  <div class="form-group full-width">
+                    <label for="set-owner">Portfolio / Owner Name</label>
+                    <input type="text" id="set-owner" required />
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="set-email">Payment Gmail Address *</label>
+                    <input type="email" id="set-email" required />
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="set-app-password">Gmail App Password (16 characters)</label>
+                    <input type="password" id="set-app-password" placeholder="xxxx xxxx xxxx xxxx" autocomplete="new-password" />
+                    <span class="form-hint" id="app-pass-hint">Stored locally on this computer only (never sent anywhere else).</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="set-lookback">Scan Last (Days)</label>
+                    <input type="number" id="set-lookback" min="1" max="365" value="45" />
+                  </div>
+                  <div class="form-group">
+                    <label for="set-due-day">Monthly Rent Due Day</label>
+                    <input type="number" id="set-due-day" min="1" max="28" value="5" />
+                  </div>
+                  <div class="form-group">
+                    <label for="set-autosync">Automatic Background Sync</label>
+                    <select id="set-autosync">
+                      <option value="false">Manual Sync Only</option>
+                      <option value="true">Auto-Sync Automatically</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="set-interval">Auto-Sync Every (Minutes)</label>
+                    <input type="number" id="set-interval" min="5" max="1440" value="15" />
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                  <button type="button" class="btn btn-soft" id="btn-test-imap">Test Gmail Connection</button>
+                  <button type="button" class="btn btn-danger-soft" id="btn-clear-pass" style="margin-left:auto;">Clear Saved Password</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Setup Guide + Backups -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">How to Get a Gmail App Password (2 Minutes)</h2>
+              </div>
+              <div class="card-body">
+                <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text-secondary);">
+                  <li>Sign in to <strong>zvarivadzat@gmail.com</strong> at <strong>myaccount.google.com</strong>.</li>
+                  <li>Go to <strong>Security</strong> and make sure <strong>2-Step Verification</strong> is turned <strong>ON</strong>.</li>
+                  <li>In the top search bar of Google Account, search for <strong>App passwords</strong> and open it.</li>
+                  <li>Enter app name <strong>Rental Manager</strong> and click <strong>Create</strong>.</li>
+                  <li>Copy the <strong>16-character password</strong> Google shows, paste it into the field on the left, click <strong>Save Settings</strong>, then click <strong>Test Gmail Connection</strong>.</li>
+                </ol>
+                <div class="banner banner-info" style="margin-top:14px;margin-bottom:0;">
+                  <div>
+                    <strong>Safe & Read-Only:</strong> This app only reads incoming payment emails to detect ZAR amounts and room references (like <code>SD01</code>, <code>DN03</code>, <code>APT01</code>). It never deletes or modifies emails.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Database Backup & Restore</h2>
+                  <p class="card-subtitle">All properties, rooms, occupancy records, and payments are saved on disk</p>
+                </div>
+              </div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a href="/api/backup/export" class="btn btn-primary">Download JSON Backup</a>
+                  <label class="btn btn-secondary" style="cursor:pointer;">
+                    Restore from Backup File
+                    <input type="file" id="restore-file-input" accept=".json" style="display:none;" />
+                  </label>
+                </div>
+                <hr style="border:none;border-top:1px solid var(--border-color);margin:4px 0;" />
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div class="text-sm text-muted">Want to reset to the starter 2 Houses + 1 Apartment sample data?</div>
+                  <button type="button" class="btn btn-sm btn-danger-soft" id="btn-reset-sample">Reset Sample Data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>
